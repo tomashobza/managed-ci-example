@@ -1,0 +1,11 @@
+{
+	"name": "managed-ci-example",
+	"version": "1.0.0",
+	"private": true,
+	"type": "module",
+	"scripts": {
+		"test": "node --test",
+		"lint": "node scripts/lint.js",
+		"build": "node scripts/build.js"
+	}
+}

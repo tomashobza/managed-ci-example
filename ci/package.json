@@ -1,0 +1,13 @@
+{
+	"name": "managed-ci-example-ci",
+	"private": true,
+	"scripts": {
+		"check": "tsc",
+		"deploy": "wrangler deploy"
+	},
+	"devDependencies": {
+		"@cloudflare/workers-types": "^5.20261028.1",
+		"typescript": "^7.0.2",
+		"wrangler": "^4.155.0"
+	}
+}

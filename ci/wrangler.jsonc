@@ -1,0 +1,10 @@
+{
+	"$schema": "node_modules/wrangler/config-schema.json",
+	// Replace <account-id> (an account with the CI preview enabled), and rename the Worker and workflow if you like.
+	"name": "managed-ci",
+	"main": "src/index.ts",
+	"account_id": "<account-id>",
+	"compatibility_date": "2026-09-01",
+	"workflows": [{ "name": "managed-ci", "binding": "CI_WORKFLOW", "class_name": "CI" }],
+	"observability": { "enabled": true },
+}
