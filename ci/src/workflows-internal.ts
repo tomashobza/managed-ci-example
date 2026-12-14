@@ -105,17 +105,39 @@ export type ContainerPath = string;
 
 /**
  * A step output: a pointer to stored files plus where to restore them. Treat `store`, `version` and `data`
- * as opaque; you may change `path` to restore somewhere else.
+ * as opaque; use `withPath()` to restore somewhere else.
  */
-export type Charm = {
+export type Snapshot = {
 	store: string;
 	version: number;
 	path: ContainerPath;
-	/** SHA-256 of the content (64 lowercase hex characters): the same files give the same hash. */
+	/** File or folder inside what was saved; absent for all of it. */
+	node?: string;
+	/** Content hash (64 lowercase hex characters for SHA-256, or 40 for git ids): the same files give the same hash. */
 	hash: string;
 	/** Epoch ms after which the stored files may be gone (7 days after the save). */
 	expiresAt: number;
 	data: Record<string, string | number | boolean | null>;
+};
+
+export type SnapshotEntry = {
+	name: string;
+	kind: 'folder' | 'file' | 'symlink';
+	hash: string;
+};
+
+/** A snapshot returned by `step.runner()`, with durable methods to inspect or narrow it without starting a container. */
+export type HydratedSnapshot = Snapshot & {
+	dir(path: string): Promise<HydratedSnapshot>;
+	file(path: string): Promise<HydratedSnapshot>;
+	ls(): Promise<SnapshotEntry[]>;
+	/** File bytes (or symlink target), up to 1008 KiB. */
+	bytes(): Promise<Uint8Array>;
+	text(): Promise<string>;
+	json<T = unknown>(): Promise<T>;
+	withPath(path: ContainerPath): HydratedSnapshot;
+	/** Plain snapshot without functions, for `step.do()` results or anything stored with structured clone. */
+	toData(): Snapshot;
 };
 
 /** What callers pass to `step.runner()`. */
@@ -129,7 +151,7 @@ export type RunnerOptionsInput = {
 	/** Shell command. Must not be blank. */
 	command: string;
 	/** Restored in order; a later input at the same or a parent path replaces earlier ones. */
-	inputs?: Charm[];
+	inputs?: Snapshot[];
 	/** Output name (a JavaScript identifier) -> container path to save after the command. */
 	outputs?: Record<string, ContainerPath>;
 	/** When true, a non-zero exit does not fail the step: outputs are still saved and `exitCode` is returned. Default false. */
@@ -160,7 +182,7 @@ export type LogTail = {
 
 export type StepResult = {
 	/** Every declared output by name; `null` when it didn't exist after an allowed failure. */
-	outputs: Record<string, Charm | null>;
+	outputs: Record<string, HydratedSnapshot | null>;
 	exitCode: number;
 	/** stdout and stderr combined, in the order the command wrote them. */
 	logs: LogTail;

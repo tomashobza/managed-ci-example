@@ -42,15 +42,15 @@ export class CI extends WorkflowEntrypoint<Env> {
 			outputs: { repo: 'repo' },
 		});
 
-		const repoCharm = checkout.outputs.repo;
-		if (repoCharm === null) throw new Error('checkout saved no repo');
+		const repoSnapshot = checkout.outputs.repo;
+		if (repoSnapshot === null) throw new Error('checkout saved no repo');
 
 		// cache "auto": only the files npm read count (package.json, the lockfile), so later runs reuse node_modules
 		// without a container until one of those changes.
 		const npm = { NPM_CONFIG_UPDATE_NOTIFIER: 'false' };
 		const install = await step.runner('install', {
 			image,
-			inputs: [repoCharm],
+			inputs: [repoSnapshot],
 			env: npm,
 			// note: npm ci with no dependencies (like this example) creates no node_modules, so make sure there is one to save.
 			command: 'cd repo && if [ -f package-lock.json ]; then npm ci; fi && mkdir -p node_modules',
@@ -67,7 +67,7 @@ export class CI extends WorkflowEntrypoint<Env> {
 			names.map((name) =>
 				step.runner(name, {
 					image,
-					inputs: [repoCharm, modules],
+					inputs: [repoSnapshot, modules],
 					env: npm,
 					command: `cd repo && ${CHECKS[name]}`,
 					allowFailure: true,
