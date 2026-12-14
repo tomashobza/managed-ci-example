@@ -128,7 +128,7 @@ const api = await dist.dir('packages/api'); // narrowed snapshot with its own ha
 const pkg = await (await api.file('package.json')).json<{ version: string }>(); // bytes(), text(), json() up to 1008 KiB
 const moved = await api.withPath('/workspace/api'); // restore at a different path
 await step.runner('test', { inputs: [moved], command: 'npm test', cache: true });
-await step.do('remember', async () => api.toData()); // strip functions before storing in step.do()
+await step.do('remember', async () => await api.toData()); // strip functions before storing in step.do()
 ```
 
 - Every lookup/read runs as a durable step, so replays still work after the files expire.

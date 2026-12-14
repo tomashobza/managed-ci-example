@@ -135,9 +135,9 @@ export type HydratedSnapshot = Snapshot & {
 	bytes(): Promise<Uint8Array>;
 	text(): Promise<string>;
 	json<T = unknown>(): Promise<T>;
-	withPath(path: ContainerPath): HydratedSnapshot;
+	withPath(path: ContainerPath): Promise<HydratedSnapshot>;
 	/** Plain snapshot without functions, for `step.do()` results or anything stored with structured clone. */
-	toData(): Snapshot;
+	toData(): Promise<Snapshot>;
 };
 
 /** What callers pass to `step.runner()`. */
